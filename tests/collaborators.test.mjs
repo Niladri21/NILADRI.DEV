@@ -25,9 +25,18 @@ const { filterCollaborators, fetchPublishedCollaborators, fetchCollaboratorBySlu
 const { validateSubmission, validateAvatarFile, submitTestimonial, verifySubmissionEmail } = await import(
   '../services/submissionService.js'
 );
-const { getAdminSession, signInAdmin, moderateSubmission } = await import(
-  '../services/moderationService.js'
-);
+const {
+  evaluatePasswordStrength,
+  getAdminSession,
+  getPasswordResetRedirectUrl,
+  moderateSubmission,
+  requestPasswordReset,
+  resetPasswordCooldownForTests,
+  signInAdmin,
+  updateRecoveredPassword,
+  validateNewPassword,
+  validateResetEmail,
+} = await import('../services/moderationService.js');
 
 test('PUBLIC: unpublished and archived collaborators remain hidden', () => {
   const sample = [
@@ -240,10 +249,12 @@ test('SECURITY: no service_role secrets exist in frontend files', () => {
     'collaborator.html',
     'admin.html',
     'verify.html',
+    'reset-password.html',
     'script.js',
     'collaborators.js',
     'collaborator-profile.js',
     'admin.js',
+    'reset-password.js',
     'theme.js',
     'data/collaboratorConfig.js',
     'services/supabaseClient.js',
@@ -468,6 +479,7 @@ test('VERCEL DEPLOYMENT READINESS: nested rewrite asset paths, ignore files, pro
     'collaborator.html',
     'admin.html',
     'verify.html',
+    'reset-password.html',
     'styles.css',
     'collaborators.css',
     'atmosphere.css',
@@ -475,6 +487,7 @@ test('VERCEL DEPLOYMENT READINESS: nested rewrite asset paths, ignore files, pro
     'collaborators.js',
     'collaborator-profile.js',
     'admin.js',
+    'reset-password.js',
     'theme.js',
     'data/collaboratorConfig.js',
     'services/supabaseClient.js',
@@ -528,4 +541,125 @@ test('CV INTEGRATION: PDF asset exists, real download links are wired in Hero, A
   assert.ok(html.includes('id="cv-about"') && html.includes('Preview PDF'), 'About section must include CV download and PDF preview');
   assert.equal(script.includes('CV is a placeholder'), false, 'Old CV placeholder toast must be removed');
   assert.ok(css.includes('.cv-btn') && css.includes('.cv-row'), 'CV button and row styles must exist');
+});
+
+
+test('ADMIN PASSWORD RESET: validation, anti-enumeration, cooldown, recovery session enforcement, and Vercel rewrite', async () => {
+  // 1. Redirect URL helper (production vs non-production origin)
+  assert.equal(
+    getPasswordResetRedirectUrl({ origin: COLLABORATOR_CONFIG.productionOrigin }),
+    `${COLLABORATOR_CONFIG.productionOrigin}/admin/reset-password`
+  );
+  assert.equal(
+    getPasswordResetRedirectUrl({ origin: 'https://preview.example.dev' }),
+    'https://preview.example.dev/reset-password.html'
+  );
+
+  // 2. Email & password validation
+  assert.equal(validateResetEmail('not-an-email').valid, false);
+  assert.equal(validateResetEmail('  Admin@Niladri.Dev ').email, 'admin@niladri.dev');
+
+  assert.equal(evaluatePasswordStrength('short').label, 'Weak');
+  assert.equal(evaluatePasswordStrength('StrongPass!99').label, 'Strong');
+
+  assert.equal(validateNewPassword('short', 'short').valid, false);
+  assert.equal(validateNewPassword('alllowercase123', 'alllowercase123').valid, false);
+  assert.equal(validateNewPassword('StrongPass!99', 'Different!99').valid, false);
+  assert.equal(validateNewPassword('StrongPass!99', 'StrongPass!99').valid, true);
+
+  // 3. Forgot password request: anti-enumeration message + 60s cooldown + rate-limit handling
+  resetPasswordCooldownForTests();
+  let resetCall = null;
+  setSupabaseClientForTests({
+    auth: {
+      resetPasswordForEmail: async (email, opts) => {
+        resetCall = { email, opts };
+        return { data: {}, error: null };
+      },
+    },
+  });
+
+  const t0 = 1_700_000_000_000;
+  const res = await requestPasswordReset('admin@niladri.dev', {
+    redirectTo: `${COLLABORATOR_CONFIG.productionOrigin}/admin/reset-password`,
+    now: () => t0,
+  });
+  assert.equal(res.ok, true);
+  assert.match(res.message, /if an eligible account exists/i);
+  assert.equal(resetCall.email, 'admin@niladri.dev');
+  assert.equal(resetCall.opts.redirectTo, `${COLLABORATOR_CONFIG.productionOrigin}/admin/reset-password`);
+
+  // Immediate duplicate submit blocked by cooldown
+  await assert.rejects(
+    () => requestPasswordReset('admin@niladri.dev', { now: () => t0 + 10_000 }),
+    /please wait \d+s/i
+  );
+
+  // Rate limit error surfaced cleanly after cooldown
+  setSupabaseClientForTests({
+    auth: {
+      resetPasswordForEmail: async () => ({ data: null, error: { status: 429, message: 'Email rate limit exceeded' } }),
+    },
+  });
+  await assert.rejects(
+    () => requestPasswordReset('admin@niladri.dev', { now: () => t0 + 65_000 }),
+    /too many reset requests/i
+  );
+
+  // 4. Recovery password update: rejects without active recovery session, updates + signs out when valid
+  setSupabaseClientForTests({
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+      updateUser: async () => { throw new Error('Should not call updateUser without recovery session'); },
+    },
+  });
+  await assert.rejects(
+    () => updateRecoveredPassword('StrongPass!99', 'StrongPass!99'),
+    /missing or expired/i
+  );
+
+  let updatedPayload = null;
+  let signedOutAfterUpdate = false;
+  let touchedTables = [];
+  setSupabaseClientForTests({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'recovery-jwt' } }, error: null }),
+      updateUser: async payload => {
+        updatedPayload = payload;
+        return { data: { user: { id: 'admin-1' } }, error: null };
+      },
+      signOut: async () => {
+        signedOutAfterUpdate = true;
+        return { error: null };
+      },
+    },
+    from: table => {
+      touchedTables.push(table);
+      throw new Error(`Password reset must never modify table ${table}`);
+    },
+  });
+
+  const upd = await updateRecoveredPassword('StrongPass!99', 'StrongPass!99');
+  assert.equal(upd.ok, true);
+  assert.equal(updatedPayload.password, 'StrongPass!99');
+  assert.equal(signedOutAfterUpdate, true);
+  assert.deepEqual(touchedTables, []);
+  setSupabaseClientForTests(null);
+
+  // 5. Routing, headers, and UI wiring checks
+  const vercel = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+  const hasResetRewrite = vercel.rewrites.some(
+    r => r.source === '/admin/reset-password' && r.destination === '/reset-password.html'
+  );
+  assert.ok(hasResetRewrite, 'vercel.json must rewrite /admin/reset-password to /reset-password.html');
+
+  const adminJs = fs.readFileSync(path.join(rootDir, 'admin.js'), 'utf8');
+  const resetHtml = fs.readFileSync(path.join(rootDir, 'reset-password.html'), 'utf8');
+  const resetJs = fs.readFileSync(path.join(rootDir, 'reset-password.js'), 'utf8');
+
+  assert.ok(adminJs.includes('Forgot Password?') && adminJs.includes('requestPasswordReset'), 'admin.js must include Forgot Password flow');
+  assert.ok(resetHtml.includes('href="/styles.css"') && resetHtml.includes('src="/reset-password.js"'), 'reset-password.html must use root-absolute asset paths');
+  assert.ok(resetHtml.includes('name="referrer" content="no-referrer"'), 'reset-password.html must set no-referrer meta');
+  assert.ok(resetJs.includes('PASSWORD_RECOVERY') && resetJs.includes('exchangeCodeForSession'), 'reset-password.js must handle Supabase recovery events and PKCE code exchange');
+  assert.ok(resetJs.includes('getSupabaseClient') && !resetJs.includes('createClient'), 'reset-password.js must reuse singleton Supabase client');
 });

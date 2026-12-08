@@ -3,6 +3,117 @@
 import { COLLABORATOR_CONFIG } from '../data/collaboratorConfig.js';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient.js';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RESET_COOLDOWN_MS = 60_000;
+let lastResetRequestAt = 0;
+
+export function resetPasswordCooldownForTests() {
+  lastResetRequestAt = 0;
+}
+
+export function getPasswordResetRedirectUrl(loc = typeof location !== 'undefined' ? location : null) {
+  if (loc && loc.origin && loc.origin !== COLLABORATOR_CONFIG.productionOrigin) {
+    return `${loc.origin}/reset-password.html`;
+  }
+  return `${COLLABORATOR_CONFIG.productionOrigin}/admin/reset-password`;
+}
+
+export function validateResetEmail(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(clean)) {
+    return { valid: false, error: 'Please enter a valid email address.', email: clean };
+  }
+  return { valid: true, error: '', email: clean };
+}
+
+export function evaluatePasswordStrength(password) {
+  const pw = String(password || '');
+  const checks = {
+    length: pw.length >= 10,
+    upper: /[A-Z]/.test(pw),
+    lower: /[a-z]/.test(pw),
+    numberOrSymbol: /[\d\W_]/.test(pw),
+  };
+  const score = Object.values(checks).filter(Boolean).length;
+  const label = score <= 1 ? 'Weak' : score <= 3 ? 'Fair' : 'Strong';
+  return { checks, score, label };
+}
+
+export function validateNewPassword(password, confirmPassword) {
+  const pw = String(password || '');
+  const confirm = String(confirmPassword || '');
+  if (pw.length < 10) {
+    return { valid: false, error: 'Password must be at least 10 characters long.' };
+  }
+  const { checks } = evaluatePasswordStrength(pw);
+  if (!checks.upper || !checks.lower || !checks.numberOrSymbol) {
+    return { valid: false, error: 'Include uppercase, lowercase, and at least one number or symbol.' };
+  }
+  if (pw !== confirm) {
+    return { valid: false, error: 'Passwords do not match.' };
+  }
+  return { valid: true, error: '' };
+}
+
+export async function requestPasswordReset(email, { redirectTo, now = Date.now } = {}) {
+  const check = validateResetEmail(email);
+  if (!check.valid) throw new Error(check.error);
+
+  const ts = now();
+  const waitMs = RESET_COOLDOWN_MS - (ts - lastResetRequestAt);
+  if (lastResetRequestAt > 0 && waitMs > 0) {
+    const secs = Math.ceil(waitMs / 1000);
+    throw new Error(`Please wait ${secs}s before requesting another reset link.`);
+  }
+
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase backend is not configured.');
+  }
+
+  const supabase = await getSupabaseClient();
+  const targetUrl = redirectTo || getPasswordResetRedirectUrl();
+  const { error } = await supabase.auth.resetPasswordForEmail(check.email, {
+    redirectTo: targetUrl,
+  });
+
+  if (error) {
+    if (error.status === 429 || /rate limit/i.test(error.message || '')) {
+      throw new Error('Too many reset requests. Please try again later.');
+    }
+    throw new Error('Unable to process password reset right now. Please try again.');
+  }
+
+  lastResetRequestAt = ts;
+  return {
+    ok: true,
+    message: 'If an eligible account exists for this email, a password reset link has been sent. Please check your inbox.',
+  };
+}
+
+export async function updateRecoveredPassword(newPassword, confirmPassword) {
+  const check = validateNewPassword(newPassword, confirmPassword);
+  if (!check.valid) throw new Error(check.error);
+
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase backend is not configured.');
+  }
+
+  const supabase = await getSupabaseClient();
+  const { data: { session }, error: sessErr } = await supabase.auth.getSession();
+  if (sessErr || !session) {
+    throw new Error('Your password reset session is missing or expired. Please request a new reset link.');
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) {
+    throw new Error(error.message || 'Could not update password. Please request a new reset link.');
+  }
+
+  // Sign out the temporary recovery session so the admin signs in cleanly with their new password.
+  await supabase.auth.signOut().catch(() => null);
+  return { ok: true };
+}
+
 export async function getAdminSession() {
   if (!isSupabaseConfigured()) return null;
   const supabase = await getSupabaseClient();

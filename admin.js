@@ -2,11 +2,13 @@ import {
   fetchAdminDashboardData,
   getAdminSession,
   moderateSubmission,
+  requestPasswordReset,
   saveSpotlight,
   signInAdmin,
   signOutAdmin,
   updateCollaboratorStatus,
   updateTestimonialStatus,
+  validateResetEmail,
 } from './services/moderationService.js';
 
 const esc = s => String(s ?? '')
@@ -67,11 +69,19 @@ function renderLogin(message = '') {
           <label for="adm-pass">Password</label>
           <input id="adm-pass" type="password" autocomplete="current-password" required>
         </div>
+        <div class="adm-aux-row">
+          <button class="adm-text-link" id="adm-forgot-btn" type="button">Forgot Password?</button>
+        </div>
         <div class="cm-error" id="adm-login-err" role="alert">${esc(message)}</div>
         <button class="btn f" id="adm-login-btn" type="submit">Sign in</button>
       </form>
     </div>
   `;
+
+  document.getElementById('adm-forgot-btn')?.addEventListener('click', () => {
+    const emailVal = document.getElementById('adm-email')?.value.trim() || '';
+    renderForgotPassword(emailVal);
+  });
 
   document.getElementById('adm-login-form')?.addEventListener('submit', async e => {
     e.preventDefault();
@@ -95,6 +105,73 @@ function renderLogin(message = '') {
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Sign in';
+      }
+    }
+  });
+}
+
+function renderForgotPassword(prefillEmail = '') {
+  const host = document.getElementById('adm-root');
+  const logoutBtn = document.getElementById('adm-logout');
+  if (logoutBtn) logoutBtn.style.display = 'none';
+
+  host.innerHTML = `
+    <div class="adm-login">
+      <span class="mono" style="color:var(--lime)">ACCOUNT RECOVERY</span>
+      <h1 style="font-size:2.4rem;margin:8px 0 12px">Reset Password</h1>
+      <p style="color:var(--mut);margin-bottom:18px">Enter your administrator email address to receive a one-time password reset link.</p>
+      <form id="adm-forgot-form" style="max-width:none;margin:0" novalidate>
+        <div class="collab-field">
+          <label for="adm-reset-email">Email</label>
+          <input id="adm-reset-email" type="email" autocomplete="email" value="${esc(prefillEmail)}" required>
+        </div>
+        <div class="cm-error" id="adm-forgot-err" role="alert"></div>
+        <div class="adm-status-ok" id="adm-forgot-ok" role="status" style="display:none"></div>
+        <button class="btn f" id="adm-forgot-submit" type="submit">Send reset link</button>
+      </form>
+      <div class="adm-back-row">
+        <button class="adm-text-link" id="adm-back-login" type="button">← Back to sign in</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('adm-back-login')?.addEventListener('click', () => {
+    renderLogin();
+  });
+
+  document.getElementById('adm-forgot-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const emailInput = document.getElementById('adm-reset-email');
+    const errEl = document.getElementById('adm-forgot-err');
+    const okEl = document.getElementById('adm-forgot-ok');
+    const btn = document.getElementById('adm-forgot-submit');
+
+    errEl.textContent = '';
+    okEl.style.display = 'none';
+    okEl.textContent = '';
+
+    const check = validateResetEmail(emailInput?.value || '');
+    if (!check.valid) {
+      errEl.textContent = check.error;
+      emailInput?.focus();
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+    }
+
+    try {
+      const res = await requestPasswordReset(check.email);
+      okEl.textContent = res.message;
+      okEl.style.display = 'block';
+    } catch (err) {
+      errEl.textContent = err.message || 'Unable to process password reset right now. Please try again.';
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Send reset link';
       }
     }
   });

@@ -1,3 +1,4 @@
 /collaborators/:splat  /collaborator.html?slug=:splat  200
 /admin/collaborators    /admin.html                    200
+/admin/reset-password   /reset-password.html           200
 /verify-email           /verify.html                   200

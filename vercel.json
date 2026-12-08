@@ -4,6 +4,7 @@
   "rewrites": [
     { "source": "/collaborators/:slug([^/.]+)", "destination": "/collaborator.html?slug=:slug" },
     { "source": "/admin/collaborators", "destination": "/admin.html" },
+    { "source": "/admin/reset-password", "destination": "/reset-password.html" },
     { "source": "/verify-email", "destination": "/verify.html" }
   ],
   "headers": [
@@ -14,7 +15,7 @@
       ]
     },
     {
-      "source": "/(verify\\.html|verify-email|admin\\.html|admin/collaborators)",
+      "source": "/(verify\\.html|verify-email|admin\\.html|admin/collaborators|reset-password\\.html|admin/reset-password)",
       "headers": [
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "Cache-Control", "value": "no-store" },
