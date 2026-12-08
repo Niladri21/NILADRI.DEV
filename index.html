@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="theme.js"></script>
+  <title>NILADRI.DEV — Beyond Code. Building Impact.</title>
+  <link rel="canonical" href="https://niladri-dev-gamma.vercel.app/">
+  <meta property="og:url" content="https://niladri-dev-gamma.vercel.app/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600&family=Space+Mono&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="collaborators.css">
+  <link rel="stylesheet" href="atmosphere.css">
+</head>
+<body>
+  <div id="prog"></div>
+  <div class="bgglow" id="glow"></div>
+
+  <header>
+    <a class="logo" href="#hero">NILADRI<b>.DEV</b></a>
+    <div class="hr">
+      <button class="ib" id="theme" aria-label="Toggle light and dark theme">◐</button>
+      <button class="ib mnav" id="burger" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <nav id="menu">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#collaborators">Collaborators</a>
+    <a href="#journey">Journey</a>
+    <a href="#ach">Achievements</a>
+    <a href="#tech">Technologies</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <nav id="dots" class="dnav" aria-label="Chapters"></nav>
+
+  <section id="hero">
+    <div class="word" aria-hidden="true">Portfolio</div>
+    <div>
+      <span class="mono">NILADRI.DEV</span>
+      <h1>Hello, I’m Niladri.</h1>
+      <p>Engineering student at JIS College of Engineering, drawn to software, cybersecurity and the ideas that make technology matter.</p>
+      <p class="mono">Kolkata, India</p>
+      <a class="btn f" href="#contact">Contact me</a>
+      <a class="btn cv-btn" id="cv" href="assets/documents/Niladri_Choudhury_CV.pdf" download="Niladri_Choudhury_CV.pdf">Download CV <span class="cv-ic" aria-hidden="true">↓</span></a>
+    </div>
+
+    <div class="stage-slot">
+      <div class="stage" id="stage">
+        <div class="card" id="card">
+          <div class="shine"></div>
+          <div class="top mono"><span>NIL-001</span><span>DIGITAL ID</span></div>
+          <div class="photo">
+            <img
+              src="assets/images/profile.webp"
+              alt="Portrait of Niladri Choudhury, engineering student and developer"
+              width="1024"
+              height="1024"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            >
+          </div>
+          <h3>NILADRI<br>CHOUDHURY</h3>
+          <div class="ln"></div>
+          <div class="row">
+            <div>
+              <small>ENGINEERING STUDENT / DEVELOPER</small>
+              <small>KOLKATA, INDIA</small>
+              <small style="color:#B7FF5A">● EXPLORING / BUILDING / LEARNING</small>
+            </div>
+            <div class="qr" id="qr"></div>
+          </div>
+          <div class="refl"></div>
+
+          <div class="ml pf">
+            <span class="mono">PROFILE</span>
+            <b>B.Tech, JIS College of Engineering</b>
+            <span>Kolkata, India</span>
+            <span>Software, cybersecurity, cloud and IoT</span>
+            <span class="mono" style="color:#B7FF5A">LEARNING: SECURE DEV, DEVOPS</span>
+          </div>
+          <div class="ml pj"><i>PrivacyLens</i><i>GreenOps</i><i>Focul</i><i>Smart Rider</i></div>
+          <div class="ml aw"><div><span class="mono">AWARD</span><br><b>3rd Place</b><br>JIS IdeaJam 2026</div></div>
+          <div class="ml tc"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="bk">
+            <span class="mono" style="color:#AAA6A3">CONTACT / NIL-001</span>
+            <h3 style="font-size:1.8rem">Let’s talk.</h3>
+            <a href="mailto:hello@niladri.dev">hello@niladri.dev (placeholder)</a>
+            <a href="https://github.com/Niladri21" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/niladri-choudhury-633645374/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <div style="margin-top:auto">
+              <b style="font:italic 2rem 'Cormorant Garamond',serif">NILADRI<span style="color:#B7FF5A">.DEV</span></b>
+              <small>Beyond Code. Building Impact.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-r">
+      <span class="mono">Find me</span>
+      <a class="lk" href="https://github.com/Niladri21" target="_blank" rel="noopener"><span>GitHub</span><span>↗</span></a>
+      <a class="lk" href="https://www.linkedin.com/in/niladri-choudhury-633645374/" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>
+      <span class="mono" style="margin-top:10px">Featured</span>
+      <a class="lk" href="#projects" data-open="0"><span>PrivacyLens</span><span>↓</span></a>
+      <a class="lk" href="#projects" data-open="1"><span>GreenOps</span><span>↓</span></a>
+      <div class="st mono"><i></i>Exploring, building, learning</div>
+    </div>
+  </section>
+
+  <section id="about" data-ch="About">
+    <span class="mono">Chapter 02 — About</span>
+    <h2 class="big">Curiosity drives me. Technology empowers me.</h2>
+    <div class="col rv">
+      <p>I’m <b>Niladri Choudhury</b>, a B.Tech student at <b>JIS College of Engineering</b> in Kolkata, learning how software, security and systems fit together.</p>
+      <p>My interests run from privacy and cybersecurity to cloud, IoT and anything that turns an idea into a working product. I build through hackathons and projects, and I’m currently deepening my skills in secure development, cloud and DevOps.</p>
+      <figure class="photo portrait" id="pt">
+        <img
+          src="assets/images/profile.webp"
+          alt="Editorial studio portrait of Niladri Choudhury"
+          width="1024"
+          height="1024"
+          loading="lazy"
+          decoding="async"
+        >
+      </figure>
+      <div class="cv-row">
+        <a class="btn cv-btn" id="cv-about" href="assets/documents/Niladri_Choudhury_CV.pdf" download="Niladri_Choudhury_CV.pdf">Download CV <span class="cv-ic" aria-hidden="true">↓</span></a>
+        <a class="cv-view mono" href="assets/documents/Niladri_Choudhury_CV.pdf" target="_blank" rel="noopener">Preview PDF ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" data-ch="Projects">
+    <span class="mono">Chapter 03 — Selected projects</span>
+    <h2 class="big">Things I’ve built.</h2>
+    <div class="pgrid" id="pgrid"></div>
+    <div class="gnav">
+      <button class="ib" id="gp" aria-label="Previous project">←</button>
+      <span class="mono" id="gc">1 / 6</span>
+      <button class="ib" id="gn" aria-label="Next project">→</button>
+    </div>
+  </section>
+
+  <section id="collaborators" data-ch="Collaborators">
+    <span class="mono">Chapter 04 — People Behind the Builds</span>
+    <div class="collab-head">
+      <div>
+        <h2 class="big">Great things are rarely built alone.</h2>
+        <p class="collab-sub">Meet the people I've worked with, learned from and built alongside.</p>
+      </div>
+      <button class="collab-cta" id="share-exp-btn" type="button">SHARE YOUR EXPERIENCE</button>
+    </div>
+
+    <div id="collab-spotlight"></div>
+
+    <div class="collab-controls" id="collab-controls" aria-label="Filter collaborators">
+      <div class="collab-field">
+        <label for="collab-search">Search</label>
+        <input id="collab-search" type="search" placeholder="Name, role, or excerpt...">
+      </div>
+      <div class="collab-field">
+        <label for="collab-role-filter">Role</label>
+        <select id="collab-role-filter"><option value="">All roles</option></select>
+      </div>
+      <div class="collab-field">
+        <label for="collab-project-filter">Project</label>
+        <select id="collab-project-filter"><option value="">All projects</option></select>
+      </div>
+      <button class="btn" id="collab-clear-filters" type="button">Clear filters</button>
+    </div>
+
+    <div class="collab-grid" id="collab-grid"></div>
+  </section>
+
+  <section id="journey" data-ch="Journey">
+    <span class="mono">Chapter 05 — Journey</span>
+    <h2 class="big">How I got here.</h2>
+    <ol class="tl">
+      <li class="rv"><span class="n">01</span><h3>Discover</h3><p>Started B.Tech at JIS College of Engineering and found my pull toward software and security.</p></li>
+      <li class="rv"><span class="n">02</span><h3>Design</h3><p>Turned ideas into concepts: privacy tools, productivity routines, cloud sustainability.</p></li>
+      <li class="rv"><span class="n">03</span><h3>Develop</h3><p>Built PrivacyLens, GreenOps, Focul and the Smart Rider Assistance Helmet.</p></li>
+      <li class="rv"><span class="n">04</span><h3>Innovate</h3><p>Competed at hackathons, including JIS IdeaJam 2026 and Innovocon HackNex Season 2.</p></li>
+      <li class="rv"><span class="n">05</span><h3>Build the future</h3><p>Next: secure development, cloud and DevOps, and software with real impact.</p></li>
+    </ol>
+  </section>
+
+  <section id="ach" data-ch="Achievements">
+    <span class="mono">Chapter 06 — Achievements</span>
+    <h2 class="big">Recognition.</h2>
+    <div class="aframe"></div>
+    <div class="agrid">
+      <div class="cert rv"><div class="seal">2026</div><div><span class="mono">HACKATHON</span><h3>JIS IdeaJam 2026</h3><p>3rd Place</p></div></div>
+      <div class="cert rv"><div class="seal">IBM</div><div><span class="mono">BADGE</span><h3>IBM SkillsBuild</h3><p>Digital badge earned</p></div></div>
+      <div class="cert rv"><div class="seal">S2</div><div><span class="mono">SELECTION</span><h3>Innovocon HackNex Season 2</h3><p>Selected participant</p></div></div>
+    </div>
+  </section>
+
+  <section id="tech" data-ch="Technology">
+    <span class="mono">Chapter 07 — Technologies</span>
+    <h2 class="big">The toolkit.</h2>
+    <div class="tgrid">
+      <div class="tc rv"><h3>Development</h3><div class="chips"><span>C</span><span>C++</span><span>Python</span><span>React</span><span>HTML</span><span>CSS</span></div></div>
+      <div class="tc rv"><h3>Backend</h3><div class="chips"><span>Firebase</span><span>Supabase</span><span>API integration</span></div></div>
+      <div class="tc rv"><h3>Cybersecurity</h3><div class="chips"><span>Privacy concepts</span><span>Security principles</span><span>Secure development</span></div></div>
+      <div class="tc rv"><h3>Infrastructure</h3><div class="chips"><span>Cloud concepts</span><span>DevOps</span><span>AWS exploration</span><span>GitHub</span></div></div>
+    </div>
+  </section>
+
+  <section id="contact" data-ch="Contact">
+    <span class="mono">Chapter 08 — Contact</span>
+    <h2 class="big">Let’s create something amazing.</h2>
+    <div class="cwrap">
+      <div class="col">
+        <p>Email: hello@niladri.dev <span class="mono">(placeholder)</span></p>
+        <a class="btn f" href="https://github.com/Niladri21" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/niladri-choudhury-633645374/" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn cv-btn" id="cv2" href="assets/documents/Niladri_Choudhury_CV.pdf" download="Niladri_Choudhury_CV.pdf">Download CV <span class="cv-ic" aria-hidden="true">↓</span></a>
+      </div>
+      <form id="form">
+        <input id="fn" placeholder="Your name" required>
+        <input id="fe" type="email" placeholder="Your email" required>
+        <textarea id="fmsg" rows="4" placeholder="Your message" required></textarea>
+        <button class="btn f" type="submit" style="align-self:flex-start">Send message</button>
+        <div id="fm" class="mono" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <span class="mono">NILADRI.DEV</span>
+    <span>Beyond Code. Building Impact.</span>
+  </footer>
+
+  <div id="sec-ind" class="mono" aria-hidden="true">
+    <span id="sec-num">01 / 08</span>
+    <span class="sec-sep">·</span>
+    <span id="sec-name">Identity</span>
+    <span class="sec-bar"><i id="sec-fill"></i></span>
+  </div>
+  <button class="ib" id="top" aria-label="Back to top">↑</button>
+  <div id="toast" role="status"></div>
+  <div id="curtain"></div>
+  <div id="geo"></div>
+  <div id="modal">
+    <div class="mb">
+      <span class="mono" id="mi"></span>
+      <h3 id="mt"></h3>
+      <div class="pmetas" id="ms"></div>
+      <div class="mshots" id="mshots"></div>
+      <p id="md"></p>
+      <div class="tags" id="mg"></div>
+      <p style="margin-top:18px" class="mono" id="mnote">Case study and screenshots coming soon.</p>
+      <div class="mactions">
+        <a class="btn f" id="mlive" href="#" target="_blank" rel="noopener" style="display:none">Live demo ↗</a>
+        <a class="btn" id="mlink" href="https://github.com/Niladri21" target="_blank" rel="noopener">See GitHub profile</a>
+        <button class="btn" id="mp">Previous</button>
+        <button class="btn" id="mn">Next</button>
+        <button class="btn" id="mc">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="collab-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+    <div class="cm-box">
+      <div class="cm-head">
+        <div>
+          <span class="mono" style="color:var(--lime)">PEOPLE BEHIND THE BUILDS</span>
+          <h3 id="cm-title">Share your experience.</h3>
+        </div>
+        <button class="ib" id="cm-close" type="button" aria-label="Close submission form">✕</button>
+      </div>
+      <div id="cm-form-wrap">
+        <form id="collab-form" novalidate style="max-width:none;margin:0">
+          <input class="cm-hp" id="cs-hp" name="website_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cm-grid">
+            <div class="collab-field">
+              <label for="cs-name">Full name *</label>
+              <input id="cs-name" required placeholder="Your full name">
+            </div>
+            <div class="collab-field">
+              <label for="cs-email">Email * (kept private)</label>
+              <input id="cs-email" type="email" required placeholder="you@example.com">
+            </div>
+            <div class="collab-field">
+              <label for="cs-role">Professional role *</label>
+              <input id="cs-role" required placeholder="e.g. Frontend Engineer">
+            </div>
+            <div class="collab-field">
+              <label for="cs-project">Collaboration project *</label>
+              <select id="cs-project" required></select>
+            </div>
+            <div class="collab-field cm-full">
+              <label for="cs-review">Testimonial * <span id="cs-count">0 / 1200</span></label>
+              <textarea id="cs-review" rows="4" required placeholder="Share what we built together and how it was working alongside each other..."></textarea>
+            </div>
+            <div class="collab-field">
+              <label for="cs-portfolio">Portfolio URL (optional)</label>
+              <input id="cs-portfolio" type="url" placeholder="https://...">
+            </div>
+            <div class="collab-field">
+              <label for="cs-github">GitHub URL (optional)</label>
+              <input id="cs-github" type="url" placeholder="https://github.com/...">
+            </div>
+            <div class="collab-field">
+              <label for="cs-linkedin">LinkedIn URL (optional)</label>
+              <input id="cs-linkedin" type="url" placeholder="https://linkedin.com/in/...">
+            </div>
+            <div class="collab-field">
+              <label for="cs-avatar">Profile photograph (JPEG/PNG/WebP, max 2MB)</label>
+              <input id="cs-avatar" type="file" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <label class="cm-check cm-full">
+              <input id="cs-consent-pub" type="checkbox" required>
+              <span>I consent to publish my name, role, collaboration project, and testimonial after review.</span>
+            </label>
+            <label class="cm-check cm-full">
+              <input id="cs-consent-links" type="checkbox">
+              <span>I also consent to display my optional portfolio and social links publicly.</span>
+            </label>
+          </div>
+          <div class="cm-error" id="cs-error" role="alert"></div>
+          <button class="btn f" id="cs-submit" type="submit" style="align-self:flex-start">Submit experience</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="animations/smoothScroll.js"></script>
+  <script type="module" src="collaborators.js"></script>
+  <script type="module" src="animations/atmosphere.js"></script>
+</body>
+</html>

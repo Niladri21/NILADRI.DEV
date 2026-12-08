@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="/theme.js"></script>
+  <title>Collaborator Profile — NILADRI.DEV</title>
+  <meta name="description" content="People Behind the Builds — NILADRI.DEV collaborator profile.">
+  <meta property="og:title" content="Collaborator Profile — NILADRI.DEV">
+  <meta property="og:description" content="Great things are rarely built alone.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600&family=Space+Mono&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/collaborators.css">
+  <link rel="stylesheet" href="/atmosphere.css">
+</head>
+<body>
+  <div class="bgglow"></div>
+  <header>
+    <a class="logo" href="/">NILADRI<b>.DEV</b></a>
+    <div class="hr">
+      <a class="btn" href="/#collaborators" style="margin:0;padding:8px 14px">← Back to builds</a>
+      <button class="ib" id="theme" aria-label="Toggle light and dark theme">◐</button>
+    </div>
+  </header>
+
+  <main style="position:relative;z-index:2;padding:130px 6vw 90px;max-width:1100px;margin:0 auto">
+    <div id="profile-root">
+      <div class="collab-state mono">Loading collaborator profile...</div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="mono">NILADRI.DEV</span>
+    <span>Great things are rarely built alone.</span>
+  </footer>
+
+  <script type="module" src="/collaborator-profile.js"></script>
+  <script type="module" src="/animations/atmosphere.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="/theme.js"></script>
+  <title>Admin Moderation — NILADRI.DEV</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600&family=Space+Mono&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/collaborators.css">
+  <link rel="stylesheet" href="/atmosphere.css">
+  <style>
+    .adm-wrap { position: relative; z-index: 2; padding: 110px 6vw 80px; max-width: 1260px; margin: 0 auto; }
+    .adm-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 32px; }
+    .adm-stat { background: var(--bg2); border: 1px solid var(--line); padding: 20px; border-radius: 4px; }
+    .adm-stat strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 3rem; color: var(--lime); line-height: 1; margin-top: 8px; }
+    .adm-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 24px; }
+    .adm-tabs button { background: none; border: 1px solid var(--line); padding: 8px 16px; font-family: 'Space Mono', monospace; font-size: .72rem; }
+    .adm-tabs button.on { background: var(--lime); color: #100F10; border-color: var(--lime); }
+    .adm-list { display: flex; flex-direction: column; gap: 16px; }
+    .adm-item { background: var(--bg2); border: 1px solid var(--line); padding: 22px; border-radius: 4px; display: flex; flex-direction: column; gap: 10px; }
+    .adm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .adm-login { max-width: 420px; margin: 40px auto; background: var(--bg2); border: 1px solid var(--line); padding: 32px; border-radius: 4px; }
+    @media (max-width: 900px) { .adm-stats { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .adm-stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="bgglow"></div>
+  <header>
+    <a class="logo" href="/">NILADRI<b>.DEV</b> <span class="mono" style="color:var(--lime)">/ ADMIN</span></a>
+    <div class="hr">
+      <a class="btn" href="/#collaborators" style="margin:0;padding:8px 14px">Public Gallery</a>
+      <button class="btn" id="adm-logout" type="button" style="display:none;margin:0;padding:8px 14px">Sign out</button>
+      <button class="ib" id="theme" aria-label="Toggle light and dark theme">◐</button>
+    </div>
+  </header>
+
+  <main class="adm-wrap" id="adm-root">
+    <div class="collab-state mono">Checking administrator session...</div>
+  </main>
+
+  <script type="module" src="/admin.js"></script>
+  <script type="module" src="/animations/atmosphere.js"></script>
+</body>
+</html>

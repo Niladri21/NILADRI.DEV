@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="/theme.js"></script>
+  <title>Verify Submission Email — NILADRI.DEV</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/collaborators.css">
+  <link rel="stylesheet" href="/atmosphere.css">
+</head>
+<body>
+  <div class="bgglow"></div>
+  <header>
+    <a class="logo" href="/">NILADRI<b>.DEV</b></a>
+  </header>
+
+  <main style="position:relative;z-index:2;min-height:80vh;display:grid;place-items:center;padding:120px 6vw 80px">
+    <div class="cm-box" style="max-width:520px;text-align:center">
+      <span class="mono" style="color:var(--lime)">PEOPLE BEHIND THE BUILDS</span>
+      <h1 style="font-size:2.6rem;margin:10px 0 14px">Confirm your email.</h1>
+      <p id="vf-desc" style="color:var(--mut);margin-bottom:22px">
+        Click below to confirm ownership of your email address so your testimonial can enter moderation review.
+      </p>
+      <div class="cm-error" id="vf-err" role="alert" style="margin-bottom:12px"></div>
+      <button class="btn f" id="vf-btn" type="button">Confirm email verification</button>
+      <div id="vf-done" style="display:none;margin-top:16px">
+        <a class="btn" href="/#collaborators">Return to portfolio</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { verifySubmissionEmail } from '/services/submissionService.js';
+    import '/animations/atmosphere.js';
+
+    const btn = document.getElementById('vf-btn');
+    const desc = document.getElementById('vf-desc');
+    const errBox = document.getElementById('vf-err');
+    const doneBox = document.getElementById('vf-done');
+
+    // Read token from hash fragment (#token=...) first so it never travels in HTTP URLs/referrers,
+    // falling back to query param if needed, then immediately scrub the address bar.
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const queryParams = new URLSearchParams(location.search);
+    const token = (hashParams.get('token') || queryParams.get('token') || '').trim();
+
+    if (location.hash || location.search) {
+      history.replaceState(null, '', location.pathname);
+    }
+
+    if (!token) {
+      btn.style.display = 'none';
+      errBox.textContent = 'Missing or already-cleared verification token. Please open the link from your email again.';
+      doneBox.style.display = 'block';
+    }
+
+    btn.addEventListener('click', async () => {
+      errBox.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        await verifySubmissionEmail(token);
+        btn.style.display = 'none';
+        desc.textContent = 'Your email has been verified. Your submission remains in PENDING review until moderated.';
+        doneBox.style.display = 'block';
+      } catch (e) {
+        errBox.textContent = e.message || 'Verification failed.';
+        btn.disabled = false;
+        btn.textContent = 'Confirm email verification';
+      }
+    });
+  </script>
+</body>
+</html>

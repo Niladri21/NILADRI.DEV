@@ -1,0 +1,25 @@
+{
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/collaborators/:slug([^/.]+)", "destination": "/collaborator.html?slug=:slug" },
+    { "source": "/admin/collaborators", "destination": "/admin.html" },
+    { "source": "/verify-email", "destination": "/verify.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    },
+    {
+      "source": "/(verify\\.html|verify-email|admin\\.html|admin/collaborators)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ]
+}

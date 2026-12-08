@@ -1,0 +1,11 @@
+.vercel
+node_modules/
+.env
+.env.*
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db
+
+NILADRI.DEV*Beyond Code*Building Impact.html
+/NILADRI.DEV/

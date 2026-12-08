@@ -1,0 +1,303 @@
+/* NILADRI.DEV — Cinematic Living Background System
+   Subtlety over spectacle. Atmosphere over decoration. Depth over clutter.
+   All layers strictly pointer-events: none and compositor-friendly (transform / opacity). */
+
+#atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+/* Soften legacy static .bgglow slightly so layered living fields blend seamlessly */
+.bgglow {
+  opacity: .55;
+  transition: opacity .6s ease;
+}
+
+/* 1. Living Ambient Light Fields (coprime drift cycles: 29s, 37s, 43s) */
+.atmo-lights {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+}
+
+.atmo-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.atmo-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform, opacity;
+  pointer-events: none;
+  transition: background .7s ease;
+}
+
+/* Deep burgundy glow behind hero introduction */
+.atmo-orb.o1 {
+  width: 72vw;
+  height: 72vw;
+  min-width: 520px;
+  min-height: 520px;
+  left: -12vw;
+  top: -10vh;
+  background: radial-gradient(circle, rgba(84, 43, 55, .52) 0%, rgba(53, 26, 34, .26) 42%, transparent 72%);
+  animation: atmoDrift1 29s ease-in-out infinite alternate;
+}
+
+/* Subtle muted green/lime illumination around Digital ID Card */
+.atmo-orb.o2 {
+  width: 50vw;
+  height: 50vw;
+  min-width: 380px;
+  min-height: 380px;
+  left: 26vw;
+  top: 18vh;
+  background: radial-gradient(circle, rgba(183, 255, 90, .085) 0%, rgba(183, 255, 90, .03) 44%, transparent 72%);
+  animation: atmoDrift2 37s ease-in-out infinite alternate;
+}
+
+/* Secondary warm editorial depth field */
+.atmo-orb.o3 {
+  width: 58vw;
+  height: 58vw;
+  min-width: 420px;
+  min-height: 420px;
+  right: -14vw;
+  bottom: -16vh;
+  background: radial-gradient(circle, rgba(216, 193, 173, .065) 0%, rgba(84, 43, 55, .22) 45%, transparent 74%);
+  animation: atmoDrift3 43s ease-in-out infinite alternate;
+}
+
+/* Light theme adaptation: warm ivory foundation, muted burgundy & sage lighting */
+:root[data-theme="light"] .atmo-orb.o1 {
+  background: radial-gradient(circle, rgba(107, 46, 61, .16) 0%, rgba(231, 211, 207, .24) 46%, transparent 72%);
+}
+
+:root[data-theme="light"] .atmo-orb.o2 {
+  background: radial-gradient(circle, rgba(94, 127, 90, .18) 0%, rgba(94, 127, 90, .06) 45%, transparent 72%);
+}
+
+:root[data-theme="light"] .atmo-orb.o3 {
+  background: radial-gradient(circle, rgba(107, 46, 61, .11) 0%, rgba(94, 127, 90, .08) 48%, transparent 74%);
+}
+
+@keyframes atmoDrift1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(5vw, 4vh, 0) scale(1.06); }
+  100% { transform: translate3d(-3vw, 8vh, 0) scale(.96); }
+}
+
+@keyframes atmoDrift2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-4vw, 3vh, 0) scale(1.08); }
+  100% { transform: translate3d(4vw, -4vh, 0) scale(.94); }
+}
+
+@keyframes atmoDrift3 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-6vw, -3vh, 0) scale(1.05); }
+  100% { transform: translate3d(3vw, -7vh, 0) scale(.97); }
+}
+
+/* 3. Cinematic Lighting: Slow Occasional Light Sweep & Soft ID Card Halo */
+.atmo-sweep {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(216, 193, 173, .028) 48%,
+    rgba(183, 255, 90, .024) 51%,
+    transparent 61%
+  );
+  transform: translate3d(-65%, 0, 0);
+  animation: atmoSweep 26s cubic-bezier(.4, 0, .2, 1) infinite;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .atmo-sweep {
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 253, 248, .34) 49%,
+    rgba(94, 127, 90, .06) 52%,
+    transparent 62%
+  );
+}
+
+@keyframes atmoSweep {
+  0%, 18%   { transform: translate3d(-65%, 0, 0); opacity: 0; }
+  30%       { opacity: 1; }
+  62%       { opacity: 1; }
+  76%, 100% { transform: translate3d(65%, 0, 0); opacity: 0; }
+}
+
+/* Soft ambient halo behind Digital ID Card without altering .card 3D transforms */
+.stage::before {
+  content: "";
+  position: absolute;
+  width: min(420px, 88vw);
+  height: 520px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(183, 255, 90, .11) 0%,
+    rgba(84, 43, 55, .28) 42%,
+    transparent 72%
+  );
+  z-index: -1;
+  pointer-events: none;
+  animation: cardHaloPulse 9s ease-in-out infinite alternate;
+}
+
+:root[data-theme="light"] .stage::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(94, 127, 90, .18) 0%,
+    rgba(107, 46, 61, .15) 45%,
+    transparent 72%
+  );
+}
+
+@keyframes cardHaloPulse {
+  0%   { transform: translate(-50%, -50%) scale(.96); opacity: .75; }
+  100% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+}
+
+/* 2. Geometric Motion System (floating squares, circles, hairlines) */
+#atmo-geo {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ag-node {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ag-shape {
+  display: block;
+  border: 1px solid var(--lime);
+  opacity: var(--op, .13);
+  animation: agFloat var(--dur, 24s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+.ag-shape.sq {
+  width: var(--sz, 26px);
+  height: var(--sz, 26px);
+  border-color: var(--beige);
+}
+
+.ag-shape.ci {
+  width: var(--sz, 30px);
+  height: var(--sz, 30px);
+  border-radius: 50%;
+}
+
+.ag-shape.ln {
+  width: var(--sz, 76px);
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--lime);
+}
+
+:root[data-theme="light"] .ag-shape {
+  opacity: calc(var(--op, .13) * 1.35);
+}
+
+@keyframes agFloat {
+  0%   { transform: translate3d(0, 0, 0) rotate(var(--r0, 0deg)); }
+  50%  { transform: translate3d(var(--dx, 14px), var(--dy, -18px), 0) rotate(calc(var(--r0, 0deg) + 14deg)); }
+  100% { transform: translate3d(calc(var(--dx, 14px) * -0.7), calc(var(--dy, -18px) * 0.8), 0) rotate(calc(var(--r0, 0deg) - 10deg)); }
+}
+
+/* 5. Desktop Ambient Cursor-Following Light (disabled on touch / coarse pointers) */
+.atmo-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(183, 255, 90, .055) 0%,
+    rgba(84, 43, 55, .09) 36%,
+    transparent 68%
+  );
+  transform: translate3d(-9999px, -9999px, 0);
+  opacity: 0;
+  transition: opacity .5s ease;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.atmo-cursor.active {
+  opacity: 1;
+}
+
+:root[data-theme="light"] .atmo-cursor {
+  background: radial-gradient(
+    circle,
+    rgba(94, 127, 90, .10) 0%,
+    rgba(107, 46, 61, .07) 38%,
+    transparent 68%
+  );
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  .atmo-cursor {
+    display: none !important;
+  }
+  .ag-node:nth-child(n+7) {
+    display: none;
+  }
+}
+
+/* 4. Atmospheric Film-Grain Texture (static tiled SVG fractalNoise — zero per-frame GPU cost) */
+.atmo-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+:root[data-theme="light"] .atmo-grain {
+  opacity: .024;
+}
+
+/* 8. Static Atmospheric Fallback for Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .atmo-orb,
+  .atmo-sweep,
+  .stage::before,
+  .ag-shape {
+    animation: none !important;
+  }
+  .atmo-sweep,
+  .atmo-cursor {
+    display: none !important;
+  }
+}
