@@ -29,6 +29,7 @@ const {
   evaluatePasswordStrength,
   getAdminSession,
   getPasswordResetRedirectUrl,
+  manuallyVerifySubmissionEmail,
   moderateSubmission,
   requestPasswordReset,
   resetPasswordCooldownForTests,
@@ -543,6 +544,18 @@ test('CV INTEGRATION: PDF asset exists, real download links are wired in Hero, A
   assert.ok(css.includes('.cv-btn') && css.includes('.cv-row'), 'CV button and row styles must exist');
 });
 
+test('RECOGNITIONS: IBM SkillsBuild removed; Code Kolkata and TPU Learning Club 2026 added accurately', () => {
+  const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const achMatch = html.match(/<section id="ach"[\s\S]*?<\/section>/);
+  assert.ok(achMatch, 'Achievements section (#ach) must exist');
+  const ach = achMatch[0];
+
+  assert.equal(ach.includes('IBM SkillsBuild'), false, 'IBM SkillsBuild must be removed from #ach');
+  assert.ok(ach.includes('JIS IdeaJam 2026'), 'JIS IdeaJam 2026 must remain');
+  assert.ok(ach.includes('Innovocon HackNex Season 2'), 'Innovocon HackNex Season 2 must remain');
+  assert.ok(ach.includes('Top 10 Finish — Code Kolkata') && ach.includes('COMPETITION / ACHIEVEMENT') && ach.includes('Secured a Top 10 finish in Code Kolkata.'), 'Code Kolkata Top 10 Finish entry missing or inaccurate');
+  assert.ok(ach.includes('TPU Learning Club 2026 — Kolkata') && ach.includes('EVENT / PARTICIPATION') && ach.includes('Participated in TPU Learning Club 2026, Kolkata, held at the Indian School of Ethical Hacking (ISOEH).'), 'TPU Learning Club 2026 entry missing or inaccurate');
+});
 
 test('ADMIN PASSWORD RESET: validation, anti-enumeration, cooldown, recovery session enforcement, and Vercel rewrite', async () => {
   // 1. Redirect URL helper (production vs non-production origin)
@@ -662,4 +675,135 @@ test('ADMIN PASSWORD RESET: validation, anti-enumeration, cooldown, recovery ses
   assert.ok(resetHtml.includes('name="referrer" content="no-referrer"'), 'reset-password.html must set no-referrer meta');
   assert.ok(resetJs.includes('PASSWORD_RECOVERY') && resetJs.includes('exchangeCodeForSession'), 'reset-password.js must handle Supabase recovery events and PKCE code exchange');
   assert.ok(resetJs.includes('getSupabaseClient') && !resetJs.includes('createClient'), 'reset-password.js must reuse singleton Supabase client');
+});
+
+test('MANUAL EMAIL VERIFICATION: admin-only server-side verification, auth guards, audit log, and non-auto-approval', async () => {
+  const validSubId = 'f1262daf-e2d1-4db9-8035-9d9490b9b2d8';
+
+  // 1. Reject invalid submission ID before network call
+  let called = false;
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail('not-a-uuid', async () => { called = true; }),
+    /invalid submission id/i
+  );
+  assert.equal(called, false);
+
+  // 2. Reject unauthenticated callers
+  setSupabaseClientForTests({
+    auth: {
+      getSession: async () => ({ data: { session: null }, error: null }),
+    },
+  });
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail(validSubId, async () => { throw new Error('Should not fetch'); }),
+    /unauthorized/i
+  );
+
+  // 3. Reject authenticated non-admin users (missing from public.admin_users)
+  setSupabaseClientForTests({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'user-jwt', user: { id: 'u2' } } }, error: null }),
+      getUser: async () => ({ data: { user: { id: 'u2' } }, error: null }),
+    },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+  });
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail(validSubId, async () => { throw new Error('Should not fetch'); }),
+    /unauthorized/i
+  );
+
+  // 4. Authenticated admin can manually verify a pending submission (without auto-approving)
+  setSupabaseClientForTests({
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'admin-jwt-token', user: { id: 'admin-1', email: 'admin@niladri.dev' } } }, error: null }),
+      getUser: async () => ({ data: { user: { id: 'admin-1', email: 'admin@niladri.dev' } }, error: null }),
+    },
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role: 'admin' }, error: null }) }) }) }),
+  });
+
+  let verifyReq = null;
+  const res = await manuallyVerifySubmissionEmail(validSubId, async (url, opts) => {
+    verifyReq = { url, opts };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        ok: true,
+        status: 'PENDING',
+        email_verified: true,
+        verification_method: 'admin_manual',
+      }),
+    };
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.status, 'PENDING');
+  assert.equal(res.email_verified, true);
+  assert.equal(verifyReq.url, `${COLLABORATOR_CONFIG.supabaseFunctionsUrl}/admin-moderate`);
+  assert.equal(verifyReq.opts.headers.Authorization, 'Bearer admin-jwt-token');
+  assert.equal(verifyReq.opts.headers.apikey, COLLABORATOR_CONFIG.supabasePublishableKey);
+  assert.deepEqual(JSON.parse(verifyReq.opts.body), {
+    submission_id: validSubId,
+    action: 'MANUAL_VERIFY_EMAIL',
+    reason: '',
+  });
+
+  // 5. Already-verified (409), missing submission (404), and gateway { message } errors surface cleanly
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail(validSubId, async () => ({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: 'Submission email is already verified.' }),
+    })),
+    /already verified/i
+  );
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail(validSubId, async () => ({
+      ok: false,
+      status: 404,
+      json: async () => ({ error: 'Submission not found.' }),
+    })),
+    /not found/i
+  );
+  await assert.rejects(
+    () => manuallyVerifySubmissionEmail(validSubId, async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({ code: 'UNAUTHORIZED_INVALID_JWT_FORMAT', message: 'Invalid JWT' }),
+    })),
+    /invalid jwt/i
+  );
+  setSupabaseClientForTests(null);
+
+  // 6. Server Edge Function, atomic SQL RPC migration, & UI security contract checks
+  const modFn = fs.readFileSync(path.join(rootDir, 'supabase/functions/admin-moderate/index.ts'), 'utf8');
+  const rpcSql = fs.readFileSync(
+    path.join(rootDir, 'supabase/migrations/20261208000001_manual_verify_submission_email_rpc.sql'),
+    'utf8'
+  );
+  const adminJs = fs.readFileSync(path.join(rootDir, 'admin.js'), 'utf8');
+  const adminHtml = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+
+  assert.ok(modFn.includes("'MANUAL_VERIFY_EMAIL'"), 'admin-moderate must support MANUAL_VERIFY_EMAIL');
+  assert.ok(modFn.includes("sub.status !== 'PENDING'"), 'MANUAL_VERIFY_EMAIL must only allow PENDING submissions');
+  assert.ok(modFn.includes("'manual_verify_submission_email'"), 'MANUAL_VERIFY_EMAIL must invoke atomic RPC');
+  assert.ok(modFn.includes('p_submission_id: sub.id') && modFn.includes('p_admin_id: user.id'), 'RPC must receive verified submission id and server-verified user.id');
+  assert.equal(/req\.json\(\)[\s\S]*admin_id/.test(modFn.slice(0, modFn.indexOf('manual_verify_submission_email'))), false, 'admin-moderate must never accept admin_id from request body');
+  assert.ok(modFn.includes("action === 'APPROVE' && !sub.email_verified"), 'Normal APPROVE must still require verified email');
+
+  assert.ok(rpcSql.includes('create or replace function public.manual_verify_submission_email'), 'RPC migration must define public.manual_verify_submission_email');
+  assert.ok(
+    rpcSql.includes('security definer') && /set\s+search_path\s*=\s*''/i.test(rpcSql),
+    'RPC must use SECURITY DEFINER with an empty fixed search_path'
+  );
+  assert.ok(rpcSql.includes('for update'), 'RPC must lock submission row with SELECT ... FOR UPDATE');
+  assert.ok(rpcSql.includes('from public.admin_users'), 'RPC must verify admin_id against public.admin_users');
+  assert.ok(rpcSql.includes("v_sub.status <> 'PENDING'") && rpcSql.includes('v_sub.email_verified'), 'RPC must require PENDING and unverified state');
+  assert.ok(rpcSql.includes('verification_token_hash = null') && rpcSql.includes('verification_expires_at = null'), 'RPC must clear verification token hash and expiry');
+  assert.ok(rpcSql.includes('insert into public.moderation_logs') && rpcSql.includes("'admin_manual'"), 'RPC must atomically record MANUAL_VERIFY_EMAIL audit log');
+  assert.ok(rpcSql.includes('revoke all on function public.manual_verify_submission_email(uuid, uuid) from public, anon, authenticated'), 'RPC must revoke execute from public, anon, authenticated');
+  assert.ok(rpcSql.includes('grant execute on function public.manual_verify_submission_email(uuid, uuid) to service_role'), 'RPC must grant execute only to service_role');
+
+  assert.ok(adminJs.includes('Manually Verify Email') && adminJs.includes('manuallyVerifySubmissionEmail'), 'admin.js must wire Manually Verify Email button');
+  assert.ok(adminJs.includes("s.status === 'PENDING' && !s.email_verified"), 'Manually Verify Email button must only show for unverified pending submissions');
+  assert.ok(adminHtml.includes('.btn:disabled'), 'admin.html must style disabled moderation buttons clearly');
 });

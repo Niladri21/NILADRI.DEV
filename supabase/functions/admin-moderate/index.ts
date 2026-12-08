@@ -72,7 +72,10 @@ Deno.serve(async (req) => {
     }
 
     const { submission_id, action, reason } = await req.json();
-    if (!UUID_RE.test(String(submission_id || '')) || !['APPROVE', 'REJECT', 'NEEDS_CHANGES', 'ARCHIVE'].includes(action)) {
+    if (
+      !UUID_RE.test(String(submission_id || '')) ||
+      !['APPROVE', 'REJECT', 'NEEDS_CHANGES', 'ARCHIVE', 'MANUAL_VERIFY_EMAIL'].includes(action)
+    ) {
       return Response.json({ error: 'Invalid moderation action.' }, { status: 400, headers: HEADERS });
     }
     if ((action === 'REJECT' || action === 'NEEDS_CHANGES') && !String(reason || '').trim()) {
@@ -94,6 +97,56 @@ Deno.serve(async (req) => {
     if (sub.status === 'ARCHIVED' && action === 'APPROVE') {
       return Response.json({ error: 'Archived submissions cannot be approved.' }, { status: 409, headers: HEADERS });
     }
+    if (action === 'MANUAL_VERIFY_EMAIL') {
+      if (sub.status !== 'PENDING') {
+        return Response.json(
+          { error: 'Only pending submissions can be manually email-verified.' },
+          { status: 409, headers: HEADERS }
+        );
+      }
+      if (sub.email_verified) {
+        return Response.json(
+          { error: 'Submission email is already verified.' },
+          { status: 409, headers: HEADERS }
+        );
+      }
+
+      const { data: verified, error: rpcErr } = await adminClient.rpc(
+        'manual_verify_submission_email',
+        {
+          p_submission_id: sub.id,
+          p_admin_id: user.id,
+        }
+      );
+
+      if (rpcErr) {
+        const msg = String(rpcErr.message || '');
+        if (/already verified/i.test(msg)) {
+          return Response.json({ error: 'Submission email is already verified.' }, { status: 409, headers: HEADERS });
+        }
+        if (/only pending/i.test(msg)) {
+          return Response.json({ error: 'Only pending submissions can be manually email-verified.' }, { status: 409, headers: HEADERS });
+        }
+        if (/not found/i.test(msg)) {
+          return Response.json({ error: 'Submission not found.' }, { status: 404, headers: HEADERS });
+        }
+        if (/forbidden/i.test(msg)) {
+          return Response.json({ error: 'Forbidden: admin role required' }, { status: 403, headers: HEADERS });
+        }
+        return Response.json({ error: 'Atomic manual email verification failed.' }, { status: 500, headers: HEADERS });
+      }
+
+      return Response.json(
+        {
+          ok: true,
+          status: verified?.status || 'PENDING',
+          email_verified: true,
+          verification_method: verified?.verification_method || 'admin_manual',
+        },
+        { status: 200, headers: HEADERS }
+      );
+    }
+
     if (action === 'APPROVE' && !sub.email_verified) {
       return Response.json({ error: 'Email verification is required before approval.' }, { status: 409, headers: HEADERS });
     }

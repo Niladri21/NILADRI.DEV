@@ -4,6 +4,7 @@ import { COLLABORATOR_CONFIG } from '../data/collaboratorConfig.js';
 import { getSupabaseClient, isSupabaseConfigured } from './supabaseClient.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RESET_COOLDOWN_MS = 60_000;
 let lastResetRequestAt = 0;
 
@@ -229,9 +230,17 @@ export async function moderateSubmission({ submissionId, action, reason = '' }, 
     if (res.status === 403 && body.error === 'Origin not allowed') {
       throw new Error('Moderation blocked by server origin policy (ALLOWED_ORIGIN).');
     }
-    throw new Error(body.error || 'Moderation action failed.');
+    throw new Error(body.error || body.message || 'Moderation action failed.');
   }
   return body;
+}
+
+export async function manuallyVerifySubmissionEmail(submissionId, fetchImpl = globalThis.fetch) {
+  const id = String(submissionId || '').trim();
+  if (!UUID_RE.test(id)) {
+    throw new Error('Invalid submission ID.');
+  }
+  return moderateSubmission({ submissionId: id, action: 'MANUAL_VERIFY_EMAIL' }, fetchImpl);
 }
 
 export async function updateCollaboratorStatus(id, patch) {

@@ -1,6 +1,7 @@
 import {
   fetchAdminDashboardData,
   getAdminSession,
+  manuallyVerifySubmissionEmail,
   moderateSubmission,
   requestPasswordReset,
   saveSpotlight,
@@ -48,6 +49,9 @@ function setNotice(type, text) {
   el.style.borderColor = type === 'error' ? '#ff7b7b' : 'var(--lime)';
   el.style.color = type === 'error' ? '#ff7b7b' : 'var(--lime)';
   el.textContent = text;
+  if (type === 'error' && typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 function renderLogin(message = '') {
@@ -205,10 +209,12 @@ function renderTabBody() {
         ${s.status !== 'APPROVED' ? `
           <div class="adm-actions">
             <button class="btn f" data-mod="APPROVE" data-id="${esc(s.id)}" ${!s.email_verified || s.status === 'ARCHIVED' ? 'disabled title="Requires verified email and non-archived status"' : ''}>Approve & Publish</button>
+            ${s.status === 'PENDING' && !s.email_verified ? `<button class="btn" data-mod="MANUAL_VERIFY_EMAIL" data-id="${esc(s.id)}">Manually Verify Email</button>` : ''}
             <button class="btn" data-mod="NEEDS_CHANGES" data-id="${esc(s.id)}">Request Changes</button>
             <button class="btn" data-mod="REJECT" data-id="${esc(s.id)}">Reject</button>
             <button class="btn" data-mod="ARCHIVE" data-id="${esc(s.id)}">Archive</button>
           </div>
+          ${s.status === 'PENDING' && !s.email_verified ? '<div class="adm-verify-hint">Email is unverified — Approve &amp; Publish unlocks after collaborator email verification or manual admin verification.</div>' : ''}
         ` : ''}
       </article>
     `).join('')}</div>`;
@@ -218,6 +224,12 @@ function renderTabBody() {
         const action = btn.dataset.mod;
         const submissionId = btn.dataset.id;
         let reason = '';
+        if (action === 'MANUAL_VERIFY_EMAIL') {
+          const confirmed = confirm(
+            "Manually confirm this collaborator's email identity?\n\nThis marks the submission email as verified and logs the manual verification in the audit trail. It does not automatically approve or publish the submission."
+          );
+          if (!confirmed) return;
+        }
         if (action === 'REJECT' || action === 'NEEDS_CHANGES') {
           reason = prompt(`Enter reason for ${action}:`) || '';
           if (!reason.trim()) return;
@@ -225,14 +237,27 @@ function renderTabBody() {
         if ((action === 'REJECT' || action === 'ARCHIVE') && !confirm(`Confirm ${action} on this submission?`)) {
           return;
         }
+        const origLabel = btn.textContent;
         btn.disabled = true;
+        btn.textContent =
+          action === 'MANUAL_VERIFY_EMAIL' ? 'Verifying...' :
+          action === 'APPROVE' ? 'Approving...' : 'Working...';
         setNotice('', '');
         try {
-          await moderateSubmission({ submissionId, action, reason });
-          statusBanner = { type: 'ok', text: `Submission updated: ${action}.` };
+          if (action === 'MANUAL_VERIFY_EMAIL') {
+            await manuallyVerifySubmissionEmail(submissionId);
+            statusBanner = {
+              type: 'ok',
+              text: 'Email manually verified. Review and click Approve & Publish when ready.',
+            };
+          } else {
+            await moderateSubmission({ submissionId, action, reason });
+            statusBanner = { type: 'ok', text: `Submission updated: ${action}.` };
+          }
           await loadDashboard();
         } catch (err) {
           btn.disabled = false;
+          btn.textContent = origLabel;
           setNotice('error', err.message || 'Moderation action failed.');
         }
       });
