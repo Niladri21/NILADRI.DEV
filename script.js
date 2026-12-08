@@ -402,7 +402,7 @@ if (false) {
       { x: -40, y: -30, s: .3, ry: 28, rx: 0, o: .9 },
       { x: 0, y: 0, s: 1.5, ry: 0, rx: 0, o: .08 },
       { x: 0, y: 0, s: 1.9, ry: 360, rx: 0, o: .1 },
-      { x: 27, y: 0, s: .9, ry: 540, rx: 0, o: 1 }
+      { x: 24, y: 4, s: .88, ry: 540, rx: 0, o: 1 }
     ];
     const cv = o => ({ x: o.x + 'vw', y: o.y + 'vh', scale: o.s, rotationY: o.ry, rotationX: o.rx, autoAlpha: o.o, transformPerspective: 1400 });
     gsap.set('#stage', cv(S[0]));
@@ -441,7 +441,7 @@ if (false) {
 
     // journey, achievements
     gsap.from('.tl li', { x: () => innerWidth * .35, scaleX: .3, autoAlpha: 0, transformOrigin: '0 50%', stagger: .12, ease: 'none', scrollTrigger: { trigger: '#journey', start: 'top 75%', end: 'top 15%', scrub: true } });
-    gsap.from('.cert', { x: i => (1 - i) * 380, scale: .4, rotation: i => (i - 1) * 12, autoAlpha: 0, clipPath: 'inset(0 50% 0 50%)', ease: 'none', scrollTrigger: { trigger: '#ach', start: 'top 75%', end: 'top 20%', scrub: true } });
+    gsap.from('.cert', { x: (i, _, list) => ((list.length - 1) / 2 - i) * 220, scale: .4, rotation: (i, _, list) => (i - (list.length - 1) / 2) * 8, autoAlpha: 0, clipPath: 'inset(0 50% 0 50%)', ease: 'none', scrollTrigger: { trigger: '#ach', start: 'top 75%', end: 'top 20%', scrub: true } });
     gsap.from('.aframe', { scaleX: 0, scaleY: .3, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '#ach', start: 'top 80%', end: 'top 25%', scrub: true } });
 
     // technology interface + finale convergence

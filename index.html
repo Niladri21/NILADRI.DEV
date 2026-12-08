@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script src="theme.js"></script>
   <title>NILADRI.DEV — Beyond Code. Building Impact.</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="canonical" href="https://niladri-dev-gamma.vercel.app/">
   <meta property="og:url" content="https://niladri-dev-gamma.vercel.app/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +22,7 @@
   <div class="bgglow" id="glow"></div>
 
   <header>
-    <a class="logo" href="#hero">NILADRI<b>.DEV</b></a>
+    <a class="logo" href="#hero"><img class="logo-mark" src="/apple-touch-icon.png" alt="" width="26" height="26" decoding="async" aria-hidden="true"><span>NILADRI<b>.DEV</b></span></a>
     <div class="hr">
       <button class="ib" id="theme" aria-label="Toggle light and dark theme">◐</button>
       <button class="ib mnav" id="burger" aria-label="Open menu">☰</button>
@@ -51,7 +55,7 @@
       <div class="stage" id="stage">
         <div class="card" id="card">
           <div class="shine"></div>
-          <div class="top mono"><span>NIL-001</span><span>DIGITAL ID</span></div>
+          <div class="top mono"><img class="id-mark" src="/apple-touch-icon.png" alt="NILADRI.DEV brand mark" width="28" height="28" decoding="async"><span>DIGITAL ID</span></div>
           <div class="photo">
             <img
               src="assets/images/profile.webp"
@@ -194,8 +198,9 @@
     <div class="aframe"></div>
     <div class="agrid">
       <div class="cert rv"><div class="seal">2026</div><div><span class="mono">HACKATHON</span><h3>JIS IdeaJam 2026</h3><p>3rd Place</p></div></div>
-      <div class="cert rv"><div class="seal">IBM</div><div><span class="mono">BADGE</span><h3>IBM SkillsBuild</h3><p>Digital badge earned</p></div></div>
-      <div class="cert rv"><div class="seal">S2</div><div><span class="mono">SELECTION</span><h3>Innovocon HackNex Season 2</h3><p>Selected participant</p></div></div>
+      <div class="cert rv"><div class="seal">TOP 10</div><div><span class="mono">COMPETITION / ACHIEVEMENT</span><h3>Top 10 Finish — Code Kolkata</h3><p>Secured a Top 10 finish in Code Kolkata.</p></div></div>
+      <div class="cert rv cert-part"><div class="seal">S2</div><div><span class="mono">SELECTION</span><h3>Innovocon HackNex Season 2</h3><p>Selected participant</p></div></div>
+      <div class="cert rv cert-part"><div class="seal">2026</div><div><span class="mono">EVENT / PARTICIPATION</span><h3>TPU Learning Club 2026 — Kolkata</h3><p>Participated in TPU Learning Club 2026, Kolkata, held at the Indian School of Ethical Hacking (ISOEH).</p></div></div>
     </div>
   </section>
 
@@ -214,19 +219,24 @@
     <span class="mono">Chapter 08 — Contact</span>
     <h2 class="big">Let’s create something amazing.</h2>
     <div class="cwrap">
-      <div class="col">
-        <p>Email: hello@niladri.dev <span class="mono">(placeholder)</span></p>
-        <a class="btn f" href="https://github.com/Niladri21" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/niladri-choudhury-633645374/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn cv-btn" id="cv2" href="assets/documents/Niladri_Choudhury_CV.pdf" download="Niladri_Choudhury_CV.pdf">Download CV <span class="cv-ic" aria-hidden="true">↓</span></a>
+      <div class="contact-main">
+        <div class="col">
+          <p>Email: hello@niladri.dev <span class="mono">(placeholder)</span></p>
+          <div class="contact-links">
+            <a class="btn f" href="https://github.com/Niladri21" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn" href="https://www.linkedin.com/in/niladri-choudhury-633645374/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn cv-btn" id="cv2" href="assets/documents/Niladri_Choudhury_CV.pdf" download="Niladri_Choudhury_CV.pdf">Download CV <span class="cv-ic" aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <form id="form">
+          <input id="fn" placeholder="Your name" required>
+          <input id="fe" type="email" placeholder="Your email" required>
+          <textarea id="fmsg" rows="4" placeholder="Your message" required></textarea>
+          <button class="btn f" type="submit" style="align-self:flex-start">Send message</button>
+          <div id="fm" class="mono" role="status"></div>
+        </form>
       </div>
-      <form id="form">
-        <input id="fn" placeholder="Your name" required>
-        <input id="fe" type="email" placeholder="Your email" required>
-        <textarea id="fmsg" rows="4" placeholder="Your message" required></textarea>
-        <button class="btn f" type="submit" style="align-self:flex-start">Send message</button>
-        <div id="fm" class="mono" role="status"></div>
-      </form>
+      <div class="contact-card-slot" aria-hidden="true"></div>
     </div>
   </section>
 
